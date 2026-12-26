@@ -89,7 +89,8 @@ When hovering over the DateTime component, a tooltip displays:
 
 The component automatically handles date strings:
 
-- If a date string doesn't end with 'Z' or 'z', it appends 'Z' to indicate UTC
+- If a date string has no timezone, it is treated as UTC
+- Date strings with a UTC offset (`+00:00`, `-03:00`) keep that offset
 - Date strings ending with 'Z' or 'z' are treated as UTC
 - Date objects are used as-is
 
@@ -97,6 +98,7 @@ The component automatically handles date strings:
 
 - `"2024-01-15T10:30:00"` → Treated as `"2024-01-15T10:30:00Z"` (UTC)
 - `"2024-01-15T10:30:00Z"` → Treated as UTC
+- `"2024-01-15T10:30:00-03:00"` → Treated as `"2024-01-15T13:30:00Z"`
 - `new Date("2024-01-15")` → Used directly
 
 ## Format String Reference

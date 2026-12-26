@@ -15,19 +15,27 @@ function getTimezoneAbbreviation(date: Date, timezone: string): string {
   return formatInTimeZone(date, timezone, 'zzz', { locale: enUS })
 }
 
+// An ISO date and time ending in a UTC offset: +00:00, +0000 or +00. A time is
+// required so the day in a date-only string ("2026-12-26") isn't read as one.
+const ISO_WITH_OFFSET = /^(\d{4}-\d{2}-\d{2}[Tt ][\d:.]+)([+-]\d{2}):?(\d{2})?$/
+
+/**
+ * Parses a date. Strings without a timezone are read as UTC.
+ */
 function parseDate(date: string | Date): Date {
-  let dateToParse = date
-  if (typeof date === 'string') {
-    const trimmedDate = date.trim()
-    // Check if it doesn't already end with 'z' or 'Z' (UTC indicator)
-    if (!/[zZ]$/.test(trimmedDate)) {
-      dateToParse = trimmedDate + 'Z'
-    } else {
-      dateToParse = trimmedDate
-    }
+  if (typeof date !== 'string') return new Date(date)
+
+  const trimmedDate = date.trim()
+  if (/[zZ]$/.test(trimmedDate)) return new Date(trimmedDate)
+
+  const withOffset = ISO_WITH_OFFSET.exec(trimmedDate)
+  if (withOffset) {
+    const [, dateTime, hours, minutes = '00'] = withOffset
+    // ±hh:mm is the only offset format every browser has to parse
+    return new Date(`${dateTime}${hours}:${minutes}`)
   }
 
-  return new Date(dateToParse)
+  return new Date(`${trimmedDate}Z`)
 }
 
 /**
@@ -64,7 +72,6 @@ export function formatDateTime(
     timezoneValue = getBrowserTimezone()
   }
 
-  // If date is a string without timezone indicator, add 'Z' to indicate UTC
   const parsedDate = parseDate(date)
   const zonedDate = toZonedTime(parsedDate, timezoneValue)
   const formattedDate = format(zonedDate, formatStr)
