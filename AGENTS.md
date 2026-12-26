@@ -8,7 +8,7 @@ This file provides guidance to coding agents working with code in this repositor
 It's distributed to consumer apps via `bun link` or a git dependency
 (`bun install git+https://github.com/tesserahq/tessera-ui.git`), imported under the
 `tessera-ui` path alias. There is no consumer app in this repo; changes here are
-verified through Storybook.
+verified through unit tests and Storybook.
 
 Consumer apps pin a release tag (`github:tesserahq/tessera-ui#vX.Y.Z`). Keep
 `package.json` `version` in sync with the tag; while on `0.x`, bump minor for new
@@ -42,16 +42,19 @@ bun storybook        # Storybook dev server on :6006 — primary way to exercise
 bun run dev           # Vite dev server
 bun run build         # tsc -b && vite build — library build (entry: src/main.ts)
 bun run typecheck     # tsc -b
+bun run test          # vitest run (unit tests); one file: bun run test <path>
 bun run lint          # eslint src/**/*.{ts,tsx}
 bun run lint:fix
 bun run format        # prettier --write
 bun run format:check
-bun run check         # format + lint + typecheck, run this before considering work done
+bun run check         # format + lint + typecheck; run this and the tests before considering work done
 bun run build-storybook
 ```
 
-There is no test runner configured in this repo (no unit/integration test script) —
-verification happens by running Storybook and clicking through the affected story.
+Unit tests use Vitest (Node environment, no DOM) and live next to the code as
+`*.test.ts`; CI runs them on every PR. Put logic such as parsing and formatting
+under test. Verify how a component looks and behaves in Storybook, by clicking
+through the affected story.
 
 ## Architecture
 
